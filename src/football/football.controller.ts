@@ -25,6 +25,11 @@ export class FootballController {
     return this.footballService.getCachedState().round;
   }
 
+  @Get('round/:roundNumber')
+  getRoundByNumber(@Param('roundNumber') roundNumber: string) {
+    return this.footballService.getRoundFixtures(+roundNumber);
+  }
+
   @Get('team/:teamId/fixtures')
   getTeamFixtures(@Param('teamId') teamId: string) {
     return this.footballService.getTeamFixtures(+teamId);

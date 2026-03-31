@@ -483,6 +483,94 @@
     .dot-sula   { background: var(--accent2); }
     .dot-rel    { background: var(--rel); }
 
+    /* ── Carousel ────────────────────────────────────────── */
+    .carousel-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .carousel-nav-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 16px;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, opacity 0.2s;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .carousel-nav-btn:hover:not(:disabled) {
+      background: var(--border);
+      border-color: #444c56;
+    }
+
+    .carousel-nav-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .carousel-title-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 160px;
+    }
+
+    .carousel-round-label {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .carousel-round-tag {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: rgba(46,160,67,0.15);
+      color: var(--accent2);
+      border: 1px solid rgba(46,160,67,0.3);
+    }
+
+    .carousel-round-tag.past {
+      background: rgba(139,148,158,0.1);
+      color: var(--muted);
+      border-color: rgba(139,148,158,0.2);
+    }
+
+    .carousel-round-tag.future {
+      background: rgba(31,111,235,0.1);
+      color: #58a6ff;
+      border-color: rgba(31,111,235,0.2);
+    }
+
+    .carousel-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 48px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
     /* ── Responsive ──────────────────────────────────────── */
     @media (max-width: 640px) {
       header { padding: 0 16px; }
@@ -490,6 +578,7 @@
       .logo h1 { font-size: 15px; }
       #last-update { display: none; }
       .score { font-size: 22px; }
+      .carousel-title-block { min-width: 130px; }
     }
 
     /* ── My Team Tab ──────────────────────────────────────── */
@@ -956,8 +1045,15 @@
       <div id="live-grid" class="matches-grid"></div>
     </div>
 
-    <div>
-      <p class="section-title" id="round-section-title">Rodada</p>
+    <div id="round-carousel">
+      <div class="carousel-header">
+        <button class="carousel-nav-btn" id="carousel-prev" disabled title="Rodada anterior">&#8592;</button>
+        <div class="carousel-title-block">
+          <span class="carousel-round-label" id="carousel-round-label">Rodada —</span>
+          <span class="carousel-round-tag" id="carousel-round-tag">Carregando...</span>
+        </div>
+        <button class="carousel-nav-btn" id="carousel-next" disabled title="Próxima rodada">&#8594;</button>
+      </div>
       <div id="round-grid" class="matches-grid">
         <div class="empty-state">
           <div class="icon">⏳</div>
@@ -1071,6 +1167,12 @@
   let currentFilter = 'all';
   let performanceChart = null;
   const fixtureCache = new Map();
+
+  // ── Carousel state ──────────────────────────────────────
+  const TOTAL_ROUNDS = 38;
+  let carouselCurrentRound = 1;  // the live/active round from server
+  let carouselViewRound = 1;     // the round currently displayed
+  const roundCache = new Map();  // roundNumber → FixtureDto[]
 
   // ── Tab Navigation ──────────────────────────────────────
   document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1250,10 +1352,17 @@
       }
     }
     if (state.round) {
+      const roundNum = parseInt(state.round.current.replace('Regular Season - ', '')) || 1;
       const label = state.round.current.replace('Regular Season - ', 'Rodada ');
       document.getElementById('round-label').textContent = label;
-      document.getElementById('round-section-title').textContent = label;
-      renderMatches(state.round.fixtures, 'round-grid');
+      carouselCurrentRound = roundNum;
+      roundCache.set(roundNum, state.round.fixtures);
+      state.round.fixtures.forEach(f => fixtureCache.set(f.id, f));
+      // Only jump to current round if user hasn't navigated away
+      if (carouselViewRound === roundNum || carouselViewRound === 1) {
+        carouselViewRound = roundNum;
+        renderCarouselRound(roundNum, state.round.fixtures);
+      }
     }
     updateTimestamp();
   }
@@ -1302,12 +1411,91 @@
   });
 
   socket.on('round-update', round => {
+    const roundNum = parseInt(round.current.replace('Regular Season - ', '')) || 1;
     const label = round.current.replace('Regular Season - ', 'Rodada ');
     document.getElementById('round-label').textContent = label;
-    document.getElementById('round-section-title').textContent = label;
-    renderMatches(round.fixtures, 'round-grid');
+    carouselCurrentRound = roundNum;
+    roundCache.set(roundNum, round.fixtures);
+    round.fixtures.forEach(f => fixtureCache.set(f.id, f));
+    if (carouselViewRound === roundNum) {
+      renderCarouselRound(roundNum, round.fixtures);
+    }
     updateTimestamp();
   });
+
+  // ── Carousel ─────────────────────────────────────────────
+  function renderCarouselRound(roundNumber, fixtures) {
+    const labelEl = document.getElementById('carousel-round-label');
+    const tagEl   = document.getElementById('carousel-round-tag');
+    const prevBtn = document.getElementById('carousel-prev');
+    const nextBtn = document.getElementById('carousel-next');
+
+    labelEl.textContent = `Rodada ${roundNumber}`;
+    prevBtn.disabled = roundNumber <= 1;
+    nextBtn.disabled = roundNumber >= TOTAL_ROUNDS;
+
+    if (roundNumber === carouselCurrentRound) {
+      tagEl.textContent = 'Rodada Atual';
+      tagEl.className = 'carousel-round-tag';
+    } else if (roundNumber < carouselCurrentRound) {
+      tagEl.textContent = 'Encerrada';
+      tagEl.className = 'carousel-round-tag past';
+    } else {
+      tagEl.textContent = 'Próxima';
+      tagEl.className = 'carousel-round-tag future';
+    }
+
+    renderMatches(fixtures, 'round-grid');
+  }
+
+  async function navigateCarousel(delta) {
+    const newRound = carouselViewRound + delta;
+    if (newRound < 1 || newRound > TOTAL_ROUNDS) return;
+    carouselViewRound = newRound;
+
+    if (roundCache.has(newRound)) {
+      renderCarouselRound(newRound, roundCache.get(newRound));
+      return;
+    }
+
+    // Show loading state immediately
+    document.getElementById('carousel-round-label').textContent = `Rodada ${newRound}`;
+    document.getElementById('carousel-prev').disabled = newRound <= 1;
+    document.getElementById('carousel-next').disabled = newRound >= TOTAL_ROUNDS;
+    document.getElementById('round-grid').innerHTML =
+      `<div class="carousel-loading"><span>⏳</span> Carregando rodada ${newRound}...</div>`;
+
+    try {
+      const res = await fetch(`/api/football/round/${newRound}`);
+      const data = await res.json();
+      roundCache.set(newRound, data.fixtures);
+      data.fixtures.forEach(f => fixtureCache.set(f.id, f));
+      // Only render if user hasn't navigated again
+      if (carouselViewRound === newRound) {
+        renderCarouselRound(newRound, data.fixtures);
+      }
+    } catch {
+      if (carouselViewRound === newRound) {
+        document.getElementById('round-grid').innerHTML =
+          `<div class="empty-state"><div class="icon">⚠️</div><p>Erro ao carregar rodada</p></div>`;
+      }
+    }
+  }
+
+  document.getElementById('carousel-prev').addEventListener('click', () => navigateCarousel(-1));
+  document.getElementById('carousel-next').addEventListener('click', () => navigateCarousel(1));
+
+  // Swipe support
+  (() => {
+    let touchStartX = 0;
+    const carousel = document.getElementById('round-carousel');
+    carousel.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+    carousel.addEventListener('touchend', e => {
+      const diff = touchStartX - e.changedTouches[0].clientX;
+      if (Math.abs(diff) > 50) navigateCarousel(diff > 0 ? 1 : -1);
+    }, { passive: true });
+  })();
+
 
   // ── My Team ─────────────────────────────────────────────
   function renderTeamSelector(standings) {
@@ -1631,7 +1819,13 @@
   }
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeMatchModal();
+    if (e.key === 'Escape') {
+      closeMatchModal();
+    } else if (document.getElementById('tab-matches').classList.contains('active') &&
+               document.getElementById('match-modal').style.display === 'none') {
+      if (e.key === 'ArrowLeft')  navigateCarousel(-1);
+      if (e.key === 'ArrowRight') navigateCarousel(1);
+    }
   });
 
   function renderModal(fixture, stats) {

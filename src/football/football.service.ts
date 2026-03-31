@@ -150,6 +150,27 @@ export class FootballService implements OnModuleInit {
     }
   }
 
+  async getRoundFixtures(roundNumber: number): Promise<LeagueRoundDto> {
+    if (this.useMock) {
+      const fixtures = this.mockService.getMockRoundFixtures(roundNumber);
+      return { current: `Regular Season - ${roundNumber}`, fixtures };
+    }
+
+    try {
+      const roundName = `Regular Season - ${roundNumber}`;
+      const { data } = await this.http.get('/fixtures', {
+        params: { league: this.leagueId, season: this.season, round: roundName },
+      });
+      return {
+        current: roundName,
+        fixtures: (data.response ?? []).map(this.mapFixture),
+      };
+    } catch (err) {
+      this.logger.error(`Erro ao buscar rodada ${roundNumber}`, err.message);
+      return { current: `Regular Season - ${roundNumber}`, fixtures: [] };
+    }
+  }
+
   async getFixtureStatistics(fixtureId: number): Promise<FixtureStatisticsDto | null> {
     if (this.useMock) {
       return this.mockService.getMockFixtureStatistics(fixtureId);

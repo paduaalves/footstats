@@ -138,16 +138,6 @@ export class MockService {
     const team = TEAMS.find(t => t.id === teamId);
     if (!team) return [];
 
-    const VENUES: Record<number, string> = {
-      121: 'Allianz Parque', 127: 'Maracanã', 131: 'Neo Química Arena',
-      126: 'Morumbis', 119: 'Beira-Rio', 130: 'Arena do Grêmio',
-      124: 'Maracanã', 118: 'Arena MRV', 122: 'São Januário',
-      1062: 'Mineirão', 128: 'Arena Castelão', 120: 'Estádio Nilton Santos',
-      1193: 'Arena Fonte Nova', 116: 'Arena da Baixada', 123: 'Vila Belmiro',
-      1581: 'Nabi Abi Chedid', 125: 'Arena Castelão', 1533: 'Alfredo Jaconi',
-      1105: 'Arena Mirassol', 144: 'Arena Pernambuco',
-    };
-
     const standings = this.getMockStandings();
     const standing = standings.find(s => s.team.id === teamId);
     const opponents = TEAMS.filter(t => t.id !== teamId);
@@ -177,7 +167,7 @@ export class MockService {
       const isHome = round % 2 === (teamId % 2);
       const home = isHome ? team : opp;
       const away = isHome ? opp : team;
-      const venue = isHome ? (VENUES[teamId] ?? '') : (VENUES[opp.id] ?? '');
+      const venue = isHome ? (this.VENUES[teamId] ?? '') : (this.VENUES[opp.id] ?? '');
       const roundLabel = `Regular Season - ${round}`;
 
       if (round <= PLAYED) {
@@ -213,6 +203,79 @@ export class MockService {
     }
 
     return fixtures;
+  }
+
+  private readonly VENUES: Record<number, string> = {
+    121: 'Allianz Parque', 127: 'Maracanã', 131: 'Neo Química Arena',
+    126: 'Morumbis', 119: 'Beira-Rio', 130: 'Arena do Grêmio',
+    124: 'Maracanã', 118: 'Arena MRV', 122: 'São Januário',
+    1062: 'Mineirão', 128: 'Arena Castelão', 120: 'Estádio Nilton Santos',
+    1193: 'Arena Fonte Nova', 116: 'Arena da Baixada', 123: 'Vila Belmiro',
+    1581: 'Nabi Abi Chedid', 125: 'Arena Castelão', 1533: 'Alfredo Jaconi',
+    1105: 'Arena Mirassol', 144: 'Arena Pernambuco',
+  };
+
+  readonly CURRENT_ROUND_NUMBER = 5;
+  readonly TOTAL_ROUNDS = 38;
+
+  getMockRoundFixtures(roundNumber: number): FixtureDto[] {
+    if (roundNumber === this.CURRENT_ROUND_NUMBER) {
+      return this.getMockCurrentRound().fixtures;
+    }
+
+    if (roundNumber < 1 || roundNumber > this.TOTAL_ROUNDS) return [];
+
+    const n = TEAMS.length; // 20
+    const half = n / 2;
+    const fixed = TEAMS[0];
+    const rotating = TEAMS.slice(1); // 19 teams
+
+    const slot = (roundNumber - 1) % (n - 1);
+    const isSecondLeg = roundNumber > n - 1;
+    const rotated = [...rotating.slice(slot), ...rotating.slice(0, slot)];
+    const circle = [fixed, ...rotated];
+
+    const roundLabel = `Regular Season - ${roundNumber}`;
+    const isPast = roundNumber < this.CURRENT_ROUND_NUMBER;
+
+    const baseDate = new Date();
+    baseDate.setHours(0, 0, 0, 0);
+    const daysDiff = (roundNumber - this.CURRENT_ROUND_NUMBER) * 7;
+
+    return Array.from({ length: half }, (_, i) => {
+      let home = circle[i];
+      let away = circle[n - 1 - i];
+      if (isSecondLeg) [home, away] = [away, home];
+
+      const matchDate = new Date(baseDate);
+      matchDate.setDate(matchDate.getDate() + daysDiff);
+      matchDate.setHours(16 + (i % 5), 0, 0, 0);
+
+      if (isPast) {
+        const hash = (roundNumber * 17 + i * 7) % 15;
+        return {
+          id: 5000 + roundNumber * 100 + i,
+          date: matchDate.toISOString(),
+          status: { long: 'Match Finished', short: 'FT', elapsed: null },
+          homeTeam: home,
+          awayTeam: away,
+          goals: { home: Math.floor(hash / 5), away: hash % 3 },
+          round: roundLabel,
+          venue: this.VENUES[home.id] ?? '',
+        };
+      }
+
+      return {
+        id: 5000 + roundNumber * 100 + i,
+        date: matchDate.toISOString(),
+        status: { long: 'Not Started', short: 'NS', elapsed: null },
+        homeTeam: home,
+        awayTeam: away,
+        goals: { home: null, away: null },
+        round: roundLabel,
+        venue: this.VENUES[home.id] ?? '',
+      };
+    });
   }
 
   getMockFixtureStatistics(fixtureId: number): FixtureStatisticsDto | null {
