@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "Placar em tempo real do Campeonato Brasileiro",
   "scripts": {
-    "build": "npx nest build",
-    "start": "npx nest start",
-    "start:dev": "npx nest start --watch",
+    "build": "node_modules/.bin/nest build",
+    "start": "node_modules/.bin/nest start",
+    "start:dev": "node_modules/.bin/nest start --watch",
     "start:prod": "node dist/main"
   },
   "dependencies": {
