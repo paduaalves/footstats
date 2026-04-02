@@ -7,7 +7,7 @@ import {
   TeamStatsDto,
 } from '../football/interfaces/football.interface';
 
-const TEAMS = [
+const TEAMS_BRASILEIRAO = [
   { id: 121, name: 'Palmeiras',         logo: 'https://media.api-sports.io/football/teams/121.png' },
   { id: 127, name: 'Flamengo',          logo: 'https://media.api-sports.io/football/teams/127.png' },
   { id: 131, name: 'Corinthians',       logo: 'https://media.api-sports.io/football/teams/131.png' },
@@ -30,45 +30,135 @@ const TEAMS = [
   { id: 144,  name: 'Sport Recife',     logo: 'https://media.api-sports.io/football/teams/144.png' },
 ];
 
+const TEAMS_LA_LIGA = [
+  { id: 541,  name: 'Real Madrid',      logo: 'https://media.api-sports.io/football/teams/541.png' },
+  { id: 529,  name: 'Barcelona',        logo: 'https://media.api-sports.io/football/teams/529.png' },
+  { id: 530,  name: 'Atlético Madrid',  logo: 'https://media.api-sports.io/football/teams/530.png' },
+  { id: 533,  name: 'Villarreal',       logo: 'https://media.api-sports.io/football/teams/533.png' },
+  { id: 543,  name: 'Real Betis',       logo: 'https://media.api-sports.io/football/teams/543.png' },
+  { id: 548,  name: 'Real Sociedad',    logo: 'https://media.api-sports.io/football/teams/548.png' },
+  { id: 531,  name: 'Athletic Club',    logo: 'https://media.api-sports.io/football/teams/531.png' },
+  { id: 532,  name: 'Valencia',         logo: 'https://media.api-sports.io/football/teams/532.png' },
+  { id: 536,  name: 'Sevilla',          logo: 'https://media.api-sports.io/football/teams/536.png' },
+  { id: 546,  name: 'Getafe',           logo: 'https://media.api-sports.io/football/teams/546.png' },
+  { id: 728,  name: 'Rayo Vallecano',   logo: 'https://media.api-sports.io/football/teams/728.png' },
+  { id: 727,  name: 'Osasuna',          logo: 'https://media.api-sports.io/football/teams/727.png' },
+  { id: 538,  name: 'Celta Vigo',       logo: 'https://media.api-sports.io/football/teams/538.png' },
+  { id: 724,  name: 'Mallorca',         logo: 'https://media.api-sports.io/football/teams/724.png' },
+  { id: 547,  name: 'Girona',           logo: 'https://media.api-sports.io/football/teams/547.png' },
+  { id: 542,  name: 'Alavés',           logo: 'https://media.api-sports.io/football/teams/542.png' },
+  { id: 715,  name: 'Granada',          logo: 'https://media.api-sports.io/football/teams/715.png' },
+  { id: 853,  name: 'Las Palmas',       logo: 'https://media.api-sports.io/football/teams/853.png' },
+  { id: 540,  name: 'Espanyol',         logo: 'https://media.api-sports.io/football/teams/540.png' },
+  { id: 723,  name: 'Almería',          logo: 'https://media.api-sports.io/football/teams/723.png' },
+];
+
+const TEAMS_PREMIER_LEAGUE = [
+  { id: 50,  name: 'Manchester City',  logo: 'https://media.api-sports.io/football/teams/50.png' },
+  { id: 40,  name: 'Liverpool',        logo: 'https://media.api-sports.io/football/teams/40.png' },
+  { id: 42,  name: 'Arsenal',          logo: 'https://media.api-sports.io/football/teams/42.png' },
+  { id: 66,  name: 'Aston Villa',      logo: 'https://media.api-sports.io/football/teams/66.png' },
+  { id: 47,  name: 'Tottenham',        logo: 'https://media.api-sports.io/football/teams/47.png' },
+  { id: 49,  name: 'Chelsea',          logo: 'https://media.api-sports.io/football/teams/49.png' },
+  { id: 34,  name: 'Newcastle',        logo: 'https://media.api-sports.io/football/teams/34.png' },
+  { id: 33,  name: 'Manchester United',logo: 'https://media.api-sports.io/football/teams/33.png' },
+  { id: 51,  name: 'Brighton',         logo: 'https://media.api-sports.io/football/teams/51.png' },
+  { id: 55,  name: 'Brentford',        logo: 'https://media.api-sports.io/football/teams/55.png' },
+  { id: 36,  name: 'Fulham',           logo: 'https://media.api-sports.io/football/teams/36.png' },
+  { id: 48,  name: 'West Ham',         logo: 'https://media.api-sports.io/football/teams/48.png' },
+  { id: 52,  name: 'Crystal Palace',   logo: 'https://media.api-sports.io/football/teams/52.png' },
+  { id: 35,  name: 'Bournemouth',      logo: 'https://media.api-sports.io/football/teams/35.png' },
+  { id: 45,  name: 'Everton',          logo: 'https://media.api-sports.io/football/teams/45.png' },
+  { id: 39,  name: 'Wolves',           logo: 'https://media.api-sports.io/football/teams/39.png' },
+  { id: 46,  name: 'Leicester',        logo: 'https://media.api-sports.io/football/teams/46.png' },
+  { id: 41,  name: 'Southampton',      logo: 'https://media.api-sports.io/football/teams/41.png' },
+  { id: 44,  name: 'Burnley',          logo: 'https://media.api-sports.io/football/teams/44.png' },
+  { id: 57,  name: 'Ipswich',          logo: 'https://media.api-sports.io/football/teams/57.png' },
+];
+
+const VENUES_LA_LIGA: Record<number, string> = {
+  541: 'Santiago Bernabéu', 529: 'Camp Nou', 530: 'Metropolitano',
+  533: 'Estadio de la Cerámica', 543: 'Benito Villamarín', 548: 'Reale Arena',
+  531: 'San Mamés', 532: 'Mestalla', 536: 'Ramón Sánchez-Pizjuán',
+  546: 'Coliseum', 728: 'Estadio de Vallecas', 727: 'El Sadar',
+  538: 'Abanca-Balaídos', 724: 'Visit Mallorca Estadi', 547: 'Estadi Montilivi',
+  542: 'Mendizorroza', 715: 'Nuevo Los Cármenes', 853: 'Gran Canaria',
+  540: 'RCDE Stadium', 723: 'Juegos del Mediterráneo',
+};
+
+const VENUES_PREMIER_LEAGUE: Record<number, string> = {
+  50: 'Etihad Stadium', 40: 'Anfield', 42: 'Emirates Stadium',
+  66: 'Villa Park', 47: 'Tottenham Hotspur Stadium', 49: 'Stamford Bridge',
+  34: 'St. James\' Park', 33: 'Old Trafford', 51: 'Falmer Stadium',
+  55: 'Gtech Community Stadium', 36: 'Craven Cottage', 48: 'London Stadium',
+  52: 'Selhurst Park', 35: 'Vitality Stadium', 45: 'Goodison Park',
+  39: 'Molineux', 46: 'King Power Stadium', 41: 'St. Mary\'s',
+  44: 'Turf Moor', 57: 'Portman Road',
+};
+
+const VENUES_BRASILEIRAO: Record<number, string> = {
+  121: 'Allianz Parque', 127: 'Maracanã', 131: 'Neo Química Arena',
+  126: 'Morumbis', 119: 'Beira-Rio', 130: 'Arena do Grêmio',
+  124: 'Maracanã', 118: 'Arena MRV', 122: 'São Januário',
+  1062: 'Mineirão', 128: 'Arena Castelão', 120: 'Estádio Nilton Santos',
+  1193: 'Arena Fonte Nova', 116: 'Arena da Baixada', 123: 'Vila Belmiro',
+  1581: 'Nabi Abi Chedid', 125: 'Arena Castelão', 1533: 'Alfredo Jaconi',
+  1105: 'Arena Mirassol', 144: 'Arena Pernambuco',
+};
+
 @Injectable()
 export class MockService {
-  getMockLiveFixtures(): FixtureDto[] {
+  private getTeams(leagueId: number) {
+    if (leagueId === 140) return TEAMS_LA_LIGA;
+    if (leagueId === 39)  return TEAMS_PREMIER_LEAGUE;
+    return TEAMS_BRASILEIRAO;
+  }
+
+  private getVenues(leagueId: number): Record<number, string> {
+    if (leagueId === 140) return VENUES_LA_LIGA;
+    if (leagueId === 39)  return VENUES_PREMIER_LEAGUE;
+    return VENUES_BRASILEIRAO;
+  }
+
+  getMockLiveFixtures(leagueId = 71): FixtureDto[] {
+    const TEAMS = this.getTeams(leagueId);
     const now = new Date().toISOString();
     return [
       {
-        id: 1001,
+        id: leagueId * 100 + 1,
         date: now,
         status: { long: 'First Half', short: '1H', elapsed: 34 },
         homeTeam: TEAMS[0],
         awayTeam: TEAMS[1],
         goals: { home: 1, away: 0 },
         round: 'Regular Season - 5',
-        venue: 'Allianz Parque',
+        venue: this.getVenues(leagueId)[TEAMS[0].id] ?? '',
       },
       {
-        id: 1002,
+        id: leagueId * 100 + 2,
         date: now,
         status: { long: 'Second Half', short: '2H', elapsed: 67 },
         homeTeam: TEAMS[3],
         awayTeam: TEAMS[4],
         goals: { home: 2, away: 2 },
         round: 'Regular Season - 5',
-        venue: 'Morumbis',
+        venue: this.getVenues(leagueId)[TEAMS[3].id] ?? '',
       },
       {
-        id: 1003,
+        id: leagueId * 100 + 3,
         date: now,
         status: { long: 'Halftime', short: 'HT', elapsed: 45 },
         homeTeam: TEAMS[7],
         awayTeam: TEAMS[9],
         goals: { home: 0, away: 1 },
         round: 'Regular Season - 5',
-        venue: 'Arena MRV',
+        venue: this.getVenues(leagueId)[TEAMS[7].id] ?? '',
       },
     ];
   }
 
-  getMockStandings(): TeamStandingDto[] {
+  getMockStandings(leagueId = 71): TeamStandingDto[] {
+    const TEAMS = this.getTeams(leagueId);
     const data = [
       [TEAMS[0],  78, 35, 23, 6, 9, 65, 30, 'WWWWD'],
       [TEAMS[1],  75, 35, 22, 9, 4, 72, 32, 'WWLWW'],
@@ -107,24 +197,27 @@ export class MockService {
     }));
   }
 
-  getMockCurrentRound(): LeagueRoundDto {
+  getMockCurrentRound(leagueId = 71): LeagueRoundDto {
+    const TEAMS = this.getTeams(leagueId);
+    const venues = this.getVenues(leagueId);
     const makeDate = (h: number) => {
       const d = new Date();
       d.setHours(h, 0, 0, 0);
       return d.toISOString();
     };
 
+    const base = leagueId * 100;
     const fixtures: FixtureDto[] = [
-      { id: 1001, date: makeDate(16), status: { long: 'First Half',  short: '1H', elapsed: 34 }, homeTeam: TEAMS[0],  awayTeam: TEAMS[1],  goals: { home: 1, away: 0 }, round: 'Regular Season - 5', venue: 'Allianz Parque' },
-      { id: 1002, date: makeDate(16), status: { long: 'Second Half', short: '2H', elapsed: 67 }, homeTeam: TEAMS[3],  awayTeam: TEAMS[4],  goals: { home: 2, away: 2 }, round: 'Regular Season - 5', venue: 'Morumbis' },
-      { id: 1003, date: makeDate(16), status: { long: 'Halftime',    short: 'HT', elapsed: 45 }, homeTeam: TEAMS[7],  awayTeam: TEAMS[9],  goals: { home: 0, away: 1 }, round: 'Regular Season - 5', venue: 'Arena MRV' },
-      { id: 1004, date: makeDate(18), status: { long: 'Not Started', short: 'NS', elapsed: null }, homeTeam: TEAMS[2],  awayTeam: TEAMS[5],  goals: { home: null, away: null }, round: 'Regular Season - 5', venue: 'Neo Química Arena' },
-      { id: 1005, date: makeDate(18), status: { long: 'Not Started', short: 'NS', elapsed: null }, homeTeam: TEAMS[11], awayTeam: TEAMS[6],  goals: { home: null, away: null }, round: 'Regular Season - 5', venue: 'Estádio Nilton Santos' },
-      { id: 1006, date: makeDate(20), status: { long: 'Not Started', short: 'NS', elapsed: null }, homeTeam: TEAMS[8],  awayTeam: TEAMS[10], goals: { home: null, away: null }, round: 'Regular Season - 5', venue: 'São Januário' },
-      { id: 1007, date: makeDate(20), status: { long: 'Not Started', short: 'NS', elapsed: null }, homeTeam: TEAMS[12], awayTeam: TEAMS[13], goals: { home: null, away: null }, round: 'Regular Season - 5', venue: 'Arena Fonte Nova' },
-      { id: 1008, date: makeDate(20), status: { long: 'Not Started', short: 'NS', elapsed: null }, homeTeam: TEAMS[15], awayTeam: TEAMS[14], goals: { home: null, away: null }, round: 'Regular Season - 5', venue: 'Nabi Abi Chedid' },
-      { id: 1009, date: makeDate(20), status: { long: 'Not Started', short: 'NS', elapsed: null }, homeTeam: TEAMS[16], awayTeam: TEAMS[17], goals: { home: null, away: null }, round: 'Regular Season - 5', venue: 'Arena Castelão' },
-      { id: 1010, date: makeDate(20), status: { long: 'Not Started', short: 'NS', elapsed: null }, homeTeam: TEAMS[18], awayTeam: TEAMS[19], goals: { home: null, away: null }, round: 'Regular Season - 5', venue: 'Arena Pantanal' },
+      { id: base + 1, date: makeDate(16), status: { long: 'First Half',  short: '1H', elapsed: 34 }, homeTeam: TEAMS[0],  awayTeam: TEAMS[1],  goals: { home: 1, away: 0 }, round: 'Regular Season - 5', venue: venues[TEAMS[0].id] ?? '' },
+      { id: base + 2, date: makeDate(16), status: { long: 'Second Half', short: '2H', elapsed: 67 }, homeTeam: TEAMS[3],  awayTeam: TEAMS[4],  goals: { home: 2, away: 2 }, round: 'Regular Season - 5', venue: venues[TEAMS[3].id] ?? '' },
+      { id: base + 3, date: makeDate(16), status: { long: 'Halftime',    short: 'HT', elapsed: 45 }, homeTeam: TEAMS[7],  awayTeam: TEAMS[9],  goals: { home: 0, away: 1 }, round: 'Regular Season - 5', venue: venues[TEAMS[7].id] ?? '' },
+      { id: base + 4, date: makeDate(18), status: { long: 'Not Started', short: 'NS', elapsed: null }, homeTeam: TEAMS[2],  awayTeam: TEAMS[5],  goals: { home: null, away: null }, round: 'Regular Season - 5', venue: venues[TEAMS[2].id] ?? '' },
+      { id: base + 5, date: makeDate(18), status: { long: 'Not Started', short: 'NS', elapsed: null }, homeTeam: TEAMS[11], awayTeam: TEAMS[6],  goals: { home: null, away: null }, round: 'Regular Season - 5', venue: venues[TEAMS[11].id] ?? '' },
+      { id: base + 6, date: makeDate(20), status: { long: 'Not Started', short: 'NS', elapsed: null }, homeTeam: TEAMS[8],  awayTeam: TEAMS[10], goals: { home: null, away: null }, round: 'Regular Season - 5', venue: venues[TEAMS[8].id] ?? '' },
+      { id: base + 7, date: makeDate(20), status: { long: 'Not Started', short: 'NS', elapsed: null }, homeTeam: TEAMS[12], awayTeam: TEAMS[13], goals: { home: null, away: null }, round: 'Regular Season - 5', venue: venues[TEAMS[12].id] ?? '' },
+      { id: base + 8, date: makeDate(20), status: { long: 'Not Started', short: 'NS', elapsed: null }, homeTeam: TEAMS[15], awayTeam: TEAMS[14], goals: { home: null, away: null }, round: 'Regular Season - 5', venue: venues[TEAMS[15].id] ?? '' },
+      { id: base + 9, date: makeDate(20), status: { long: 'Not Started', short: 'NS', elapsed: null }, homeTeam: TEAMS[16], awayTeam: TEAMS[17], goals: { home: null, away: null }, round: 'Regular Season - 5', venue: venues[TEAMS[16].id] ?? '' },
+      { id: base + 10, date: makeDate(20), status: { long: 'Not Started', short: 'NS', elapsed: null }, homeTeam: TEAMS[18], awayTeam: TEAMS[19], goals: { home: null, away: null }, round: 'Regular Season - 5', venue: venues[TEAMS[18].id] ?? '' },
     ];
 
     return { current: 'Regular Season - 5', fixtures };
@@ -134,11 +227,13 @@ export class MockService {
     return true;
   }
 
-  getMockTeamFixtures(teamId: number): FixtureDto[] {
+  getMockTeamFixtures(teamId: number, leagueId = 71): FixtureDto[] {
+    const TEAMS = this.getTeams(leagueId);
+    const venues = this.getVenues(leagueId);
     const team = TEAMS.find(t => t.id === teamId);
     if (!team) return [];
 
-    const standings = this.getMockStandings();
+    const standings = this.getMockStandings(leagueId);
     const standing = standings.find(s => s.team.id === teamId);
     const opponents = TEAMS.filter(t => t.id !== teamId);
 
@@ -167,7 +262,7 @@ export class MockService {
       const isHome = round % 2 === (teamId % 2);
       const home = isHome ? team : opp;
       const away = isHome ? opp : team;
-      const venue = isHome ? (this.VENUES[teamId] ?? '') : (this.VENUES[opp.id] ?? '');
+      const venue = isHome ? (venues[teamId] ?? '') : (venues[opp.id] ?? '');
       const roundLabel = `Regular Season - ${round}`;
 
       if (round <= PLAYED) {
@@ -205,22 +300,15 @@ export class MockService {
     return fixtures;
   }
 
-  private readonly VENUES: Record<number, string> = {
-    121: 'Allianz Parque', 127: 'Maracanã', 131: 'Neo Química Arena',
-    126: 'Morumbis', 119: 'Beira-Rio', 130: 'Arena do Grêmio',
-    124: 'Maracanã', 118: 'Arena MRV', 122: 'São Januário',
-    1062: 'Mineirão', 128: 'Arena Castelão', 120: 'Estádio Nilton Santos',
-    1193: 'Arena Fonte Nova', 116: 'Arena da Baixada', 123: 'Vila Belmiro',
-    1581: 'Nabi Abi Chedid', 125: 'Arena Castelão', 1533: 'Alfredo Jaconi',
-    1105: 'Arena Mirassol', 144: 'Arena Pernambuco',
-  };
-
   readonly CURRENT_ROUND_NUMBER = 5;
   readonly TOTAL_ROUNDS = 38;
 
-  getMockRoundFixtures(roundNumber: number): FixtureDto[] {
+  getMockRoundFixtures(roundNumber: number, leagueId = 71): FixtureDto[] {
+    const TEAMS = this.getTeams(leagueId);
+    const venues = this.getVenues(leagueId);
+
     if (roundNumber === this.CURRENT_ROUND_NUMBER) {
-      return this.getMockCurrentRound().fixtures;
+      return this.getMockCurrentRound(leagueId).fixtures;
     }
 
     if (roundNumber < 1 || roundNumber > this.TOTAL_ROUNDS) return [];
@@ -254,26 +342,26 @@ export class MockService {
       if (isPast) {
         const hash = (roundNumber * 17 + i * 7) % 15;
         return {
-          id: 5000 + roundNumber * 100 + i,
+          id: leagueId * 10000 + roundNumber * 100 + i,
           date: matchDate.toISOString(),
           status: { long: 'Match Finished', short: 'FT', elapsed: null },
           homeTeam: home,
           awayTeam: away,
           goals: { home: Math.floor(hash / 5), away: hash % 3 },
           round: roundLabel,
-          venue: this.VENUES[home.id] ?? '',
+          venue: venues[home.id] ?? '',
         };
       }
 
       return {
-        id: 5000 + roundNumber * 100 + i,
+        id: leagueId * 10000 + roundNumber * 100 + i,
         date: matchDate.toISOString(),
         status: { long: 'Not Started', short: 'NS', elapsed: null },
         homeTeam: home,
         awayTeam: away,
         goals: { home: null, away: null },
         round: roundLabel,
-        venue: this.VENUES[home.id] ?? '',
+        venue: venues[home.id] ?? '',
       };
     });
   }
