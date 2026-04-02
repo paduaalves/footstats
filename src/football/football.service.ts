@@ -127,6 +127,94 @@ export class FootballService implements OnModuleInit {
     return this.currentRound;
   }
 
+  async getLeagueState(leagueId: number): Promise<AppState> {
+    if (leagueId === this.leagueId) {
+      return this.getCachedState();
+    }
+
+    if (this.useMock) {
+      return {
+        live: this.mockService.getMockLiveFixtures(leagueId),
+        standings: this.mockService.getMockStandings(leagueId),
+        round: this.mockService.getMockCurrentRound(leagueId),
+      };
+    }
+
+    try {
+      const [liveRes, standingsRes, roundData] = await Promise.all([
+        this.http.get('/fixtures', { params: { live: 'all', league: leagueId } }),
+        this.http.get('/standings', { params: { league: leagueId, season: this.season } }),
+        this.http.get('/fixtures/rounds', { params: { league: leagueId, season: this.season, current: true } }),
+      ]);
+
+      const live: FixtureDto[] = (liveRes.data.response ?? []).map(this.mapFixture);
+      const raw: any[] = standingsRes.data.response[0]?.league?.standings?.[0] ?? [];
+      const standings: TeamStandingDto[] = raw.map(this.mapStanding);
+
+      let round: LeagueRoundDto = { current: '', fixtures: [] };
+      const roundName: string = roundData.data.response?.[0];
+      if (roundName) {
+        const fixturesRes = await this.http.get('/fixtures', {
+          params: { league: leagueId, season: this.season, round: roundName },
+        });
+        round = {
+          current: roundName,
+          fixtures: (fixturesRes.data.response ?? []).map(this.mapFixture),
+        };
+      }
+
+      return { live, standings, round };
+    } catch (err) {
+      this.logger.error(`Erro ao buscar estado da liga ${leagueId}`, err.message);
+      return { live: [], standings: [], round: { current: '', fixtures: [] } };
+    }
+  }
+
+  async getLeagueTeamFixtures(teamId: number, leagueId: number): Promise<FixtureDto[]> {
+    if (leagueId === this.leagueId) {
+      return this.getTeamFixtures(teamId);
+    }
+
+    if (this.useMock) {
+      return this.mockService.getMockTeamFixtures(teamId, leagueId);
+    }
+
+    try {
+      const { data } = await this.http.get('/fixtures', {
+        params: { league: leagueId, season: this.season, team: teamId },
+      });
+      return (data.response ?? []).map(this.mapFixture);
+    } catch (err) {
+      this.logger.error(`Erro ao buscar partidas do time ${teamId} na liga ${leagueId}`, err.message);
+      return [];
+    }
+  }
+
+  async getLeagueRoundFixtures(roundNumber: number, leagueId: number): Promise<LeagueRoundDto> {
+    if (leagueId === this.leagueId) {
+      return this.getRoundFixtures(roundNumber);
+    }
+
+    if (this.useMock) {
+      const fixtures = this.mockService.getMockRoundFixtures(roundNumber, leagueId);
+      return { current: `Regular Season - ${roundNumber}`, fixtures };
+    }
+
+    try {
+      const roundName = `Regular Season - ${roundNumber}`;
+      const { data } = await this.http.get('/fixtures', {
+        params: { league: leagueId, season: this.season, round: roundName },
+      });
+      return {
+        current: roundName,
+        fixtures: (data.response ?? []).map(this.mapFixture),
+      };
+    } catch (err) {
+      this.logger.error(`Erro ao buscar rodada ${roundNumber} da liga ${leagueId}`, err.message);
+      return { current: `Regular Season - ${roundNumber}`, fixtures: [] };
+    }
+  }
+
   async refreshAll(): Promise<void> {
     await Promise.all([
       this.refreshLive(),

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Brasileirão Ao Vivo</title>
+  <title>Futebol Ao Vivo</title>
   <style>
     :root {
       --bg:        #0d1117;
@@ -1006,6 +1006,29 @@
     .score-block:hover .score { opacity: 0.8; }
     .fixture-row.clickable { cursor: pointer; }
     .fixture-row.clickable:hover { background: rgba(26,127,55,0.08); border-color: rgba(26,127,55,0.3); }
+
+    /* ── League Selector ─────────────────────────────────── */
+    #league-selector {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 28px 6px 10px;
+      cursor: pointer;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238b949e'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      transition: border-color 0.2s;
+      max-width: 180px;
+    }
+    #league-selector:hover,
+    #league-selector:focus { border-color: var(--accent); }
+    #league-selector option { background: var(--surface2); }
   </style>
 </head>
 <body>
@@ -1014,11 +1037,16 @@
   <div class="logo">
     <div class="logo-icon">⚽</div>
     <div>
-      <h1>Brasileirão Série A</h1>
+      <h1 id="league-title">Futebol Ao Vivo</h1>
       <span id="round-label">Carregando...</span>
     </div>
   </div>
   <div class="header-right">
+    <select id="league-selector" title="Selecionar liga">
+      <option value="71">🇧🇷 Brasileirão</option>
+      <option value="140">🇪🇸 La Liga</option>
+      <option value="39">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League</option>
+    </select>
     <span id="last-update"></span>
     <div id="connection-badge">
       <div class="dot"></div>
@@ -1092,11 +1120,7 @@
         </tbody>
       </table>
     </div>
-    <div class="legend">
-      <div class="legend-item"><div class="legend-dot dot-libert"></div> Libertadores (1–4)</div>
-      <div class="legend-item"><div class="legend-dot dot-sula"></div> Sul-Americana (5–6)</div>
-      <div class="legend-item"><div class="legend-dot dot-rel"></div> Rebaixamento (17–20)</div>
-    </div>
+    <div class="legend" id="standings-legend"></div>
   </div>
 
 
@@ -1161,6 +1185,58 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="/socket.io/socket.io.js"></script>
 <script>
+  // ── League config ───────────────────────────────────────
+  const LEAGUES = {
+    71: {
+      name: 'Brasileirão Série A',
+      flag: '🇧🇷',
+      zones: [
+        { label: 'Libertadores (1–4)',   min: 1,  max: 4,  cls: 'libertadores' },
+        { label: 'Sul-Americana (5–6)',  min: 5,  max: 6,  cls: 'sulamericana' },
+        { label: 'Rebaixamento (17–20)', min: 17, max: 20, cls: 'relegation'   },
+      ],
+      legendItems: [
+        { dot: 'dot-libert', label: 'Libertadores (1–4)' },
+        { dot: 'dot-sula',   label: 'Sul-Americana (5–6)' },
+        { dot: 'dot-rel',    label: 'Rebaixamento (17–20)' },
+      ],
+    },
+    140: {
+      name: 'La Liga',
+      flag: '🇪🇸',
+      zones: [
+        { label: 'Champions League (1–4)', min: 1,  max: 4,  cls: 'libertadores' },
+        { label: 'Europa League (5–6)',    min: 5,  max: 6,  cls: 'sulamericana' },
+        { label: 'Rebaixamento (18–20)',   min: 18, max: 20, cls: 'relegation'   },
+      ],
+      legendItems: [
+        { dot: 'dot-libert', label: 'Champions League (1–4)' },
+        { dot: 'dot-sula',   label: 'Europa League (5–6)' },
+        { dot: 'dot-rel',    label: 'Rebaixamento (18–20)' },
+      ],
+    },
+    39: {
+      name: 'Premier League',
+      flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿',
+      zones: [
+        { label: 'Champions League (1–4)', min: 1,  max: 4,  cls: 'libertadores' },
+        { label: 'Europa League (5–6)',    min: 5,  max: 6,  cls: 'sulamericana' },
+        { label: 'Rebaixamento (18–20)',   min: 18, max: 20, cls: 'relegation'   },
+      ],
+      legendItems: [
+        { dot: 'dot-libert', label: 'Champions League (1–4)' },
+        { dot: 'dot-sula',   label: 'Europa League (5–6)' },
+        { dot: 'dot-rel',    label: 'Rebaixamento (18–20)' },
+      ],
+    },
+  };
+
+  let currentLeagueId = 71;
+
+  function getLeagueConfig() {
+    return LEAGUES[currentLeagueId] || LEAGUES[71];
+  }
+
   // ── State cache & My Team ───────────────────────────────
   let cachedState = { live: [], standings: [], round: { current: '', fixtures: [] } };
   let selectedTeamId = parseInt(localStorage.getItem('selectedTeamId') || '0', 10) || null;
@@ -1195,6 +1271,45 @@
         }
       }
     });
+  });
+
+  // ── League switching ────────────────────────────────────
+  async function switchLeague(leagueId) {
+    currentLeagueId = leagueId;
+    const cfg = getLeagueConfig();
+
+    document.getElementById('league-title').textContent = cfg.name;
+    document.getElementById('round-label').textContent = 'Carregando...';
+
+    // Reset carousel cache and state for the new league
+    roundCache.clear();
+    fixtureCache.clear();
+    carouselCurrentRound = 1;
+    carouselViewRound = 1;
+
+    // Reset team selection when changing leagues
+    selectedTeamId = null;
+    localStorage.removeItem('selectedTeamId');
+    document.getElementById('team-selector').style.display = 'block';
+    document.getElementById('team-view').style.display = 'none';
+
+    document.getElementById('round-grid').innerHTML =
+      `<div class="empty-state"><div class="icon">⏳</div><p>Carregando jogos...</p></div>`;
+    document.getElementById('carousel-prev').disabled = true;
+    document.getElementById('carousel-next').disabled = true;
+
+    try {
+      const res = await fetch(`/api/football/leagues/${leagueId}/state`);
+      const state = await res.json();
+      applyState(state);
+    } catch {
+      document.getElementById('round-grid').innerHTML =
+        `<div class="empty-state"><div class="icon">⚠️</div><p>Erro ao carregar dados da liga</p></div>`;
+    }
+  }
+
+  document.getElementById('league-selector').addEventListener('change', e => {
+    switchLeague(+e.target.value);
   });
 
   // ── Helpers ─────────────────────────────────────────────
@@ -1291,6 +1406,13 @@
     el.innerHTML = fixtures.map(matchCard).join('');
   }
 
+  function renderStandingsLegend() {
+    const cfg = getLeagueConfig();
+    document.getElementById('standings-legend').innerHTML = cfg.legendItems.map(item =>
+      `<div class="legend-item"><div class="legend-dot ${item.dot}"></div> ${item.label}</div>`
+    ).join('');
+  }
+
   function renderStandings(standings) {
     const tbody = document.getElementById('standings-body');
     if (!standings || standings.length === 0) {
@@ -1298,11 +1420,14 @@
       return;
     }
 
+    renderStandingsLegend();
+    const zones = getLeagueConfig().zones;
+
     tbody.innerHTML = standings.map(t => {
       let zone = '';
-      if (t.rank <= 4) zone = 'libertadores';
-      else if (t.rank <= 6) zone = 'sulamericana';
-      else if (t.rank >= 17) zone = 'relegation';
+      for (const z of zones) {
+        if (t.rank >= z.min && t.rank <= z.max) { zone = z.cls; break; }
+      }
 
       const gd = t.goalsDiff;
       const gdClass = gd > 0 ? 'gd-pos' : gd < 0 ? 'gd-neg' : '';
@@ -1342,6 +1467,8 @@
 
   function applyState(state) {
     cachedState = state;
+    const cfg = getLeagueConfig();
+    document.getElementById('league-title').textContent = cfg.name;
     if (state.live)      renderLiveSection(state.live);
     if (state.standings) {
       renderStandings(state.standings);
@@ -1398,19 +1525,25 @@
     label.textContent = 'Desconectado';
   });
 
-  socket.on('initial-state', state => applyState(state));
+  // WebSocket updates only apply when the user is viewing Brasileirao (league 71)
+  socket.on('initial-state', state => {
+    if (currentLeagueId === 71) applyState(state);
+  });
 
   socket.on('live-update', live => {
+    if (currentLeagueId !== 71) return;
     renderLiveSection(live);
     updateTimestamp();
   });
 
   socket.on('standings-update', standings => {
+    if (currentLeagueId !== 71) return;
     renderStandings(standings);
     updateTimestamp();
   });
 
   socket.on('round-update', round => {
+    if (currentLeagueId !== 71) return;
     const roundNum = parseInt(round.current.replace('Regular Season - ', '')) || 1;
     const label = round.current.replace('Regular Season - ', 'Rodada ');
     document.getElementById('round-label').textContent = label;
@@ -1466,7 +1599,7 @@
       `<div class="carousel-loading"><span>⏳</span> Carregando rodada ${newRound}...</div>`;
 
     try {
-      const res = await fetch(`/api/football/round/${newRound}`);
+      const res = await fetch(`/api/football/leagues/${currentLeagueId}/round/${newRound}`);
       const data = await res.json();
       roundCache.set(newRound, data.fixtures);
       data.fixtures.forEach(f => fixtureCache.set(f.id, f));
@@ -1524,9 +1657,10 @@
     document.getElementById('tv-name').textContent = s.team.name;
 
     let zone = '';
-    if (s.rank <= 4) zone = ' · Libertadores';
-    else if (s.rank <= 6) zone = ' · Sul-Americana';
-    else if (s.rank >= 17) zone = ' · Rebaixamento';
+    const leagueZones = getLeagueConfig().zones;
+    for (const z of leagueZones) {
+      if (s.rank >= z.min && s.rank <= z.max) { zone = ' · ' + z.label.split(' (')[0]; break; }
+    }
     document.getElementById('tv-rank').textContent = `${s.rank}º lugar${zone}`;
 
     const items = [
@@ -1762,7 +1896,7 @@
       <div class="empty-state"><div class="icon">⏳</div><p>Carregando partidas...</p></div>`;
 
     try {
-      const res = await fetch(`/api/football/team/${teamId}/fixtures`);
+      const res = await fetch(`/api/football/leagues/${currentLeagueId}/team/${teamId}/fixtures`);
       const data = await res.json();
       renderFixtureList(data, teamId);
       renderPerformanceChart(data, teamId);
